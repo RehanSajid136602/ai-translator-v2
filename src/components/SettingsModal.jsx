@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
-import { X, Volume2, Globe } from 'lucide-react';
+import React, { useEffect, useState, useCallback, useMemo, memo } from 'react';
+import { X, Volume2, Globe, Settings } from 'lucide-react';
 import { LANGUAGES } from '../constants/languages';
 
-const SettingsModal = ({ 
+const SettingsModal = memo(({ 
   isOpen, 
   onClose, 
   voicePrefs, 
@@ -30,14 +30,11 @@ const SettingsModal = ({
     };
   }, []);
 
-  if (!isOpen) return null;
-
-  const getVoicesForLang = (langCode) => {
-    // Match 'en', 'es', etc. against 'en-US', 'es-ES'
+  const getVoicesForLang = useCallback((langCode) => {
     return availableVoices.filter(v => v.lang.startsWith(langCode));
-  };
+  }, [availableVoices]);
 
-  const renderVoiceSelect = (label, langCode) => {
+  const renderVoiceSelect = useCallback((label, langCode) => {
     const voices = getVoicesForLang(langCode);
     const langName = LANGUAGES.find(l => l.code === langCode)?.name || langCode;
 
@@ -68,14 +65,16 @@ const SettingsModal = ({
         </select>
       </div>
     );
-  };
+  }, [getVoicesForLang, voicePrefs, setVoicePrefs]);
+
+  if (!isOpen) return null;
 
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <h2 className="flex items-center gap-2">
-            <SettingsIcon size={24} className="text-accent-primary" /> 
+            <Settings size={24} className="text-accent-primary" /> 
             Settings
           </h2>
           <button className="icon-btn" onClick={onClose}><X size={24} /></button>
@@ -133,25 +132,8 @@ const SettingsModal = ({
       </div>
     </div>
   );
-};
+});
 
-// Simple internal icon component if not passed from lucide
-const SettingsIcon = ({ size, className }) => (
-  <svg 
-    xmlns="http://www.w3.org/2000/svg" 
-    width={size} 
-    height={size} 
-    viewBox="0 0 24 24" 
-    fill="none" 
-    stroke="currentColor" 
-    strokeWidth="2" 
-    strokeLinecap="round" 
-    strokeLinejoin="round" 
-    className={className}
-  >
-    <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
-    <circle cx="12" cy="12" r="3"></circle>
-  </svg>
-);
+SettingsModal.displayName = 'SettingsModal';
 
 export default SettingsModal;

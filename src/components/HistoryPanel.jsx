@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { memo, useMemo } from 'react';
 import { X, Trash2, ArrowRight, Download, FileJson, FileSpreadsheet } from 'lucide-react';
 import { LANGUAGES } from '../constants/languages';
 
-const HistoryPanel = ({ isOpen, onClose, history, onSelect, onClear, onExport }) => {
-  const getLangName = (code) => LANGUAGES.find(l => l.code === code)?.name || code;
+const HistoryPanel = memo(({ isOpen, onClose, history, onSelect, onClear, onExport }) => {
+  const getLangName = useMemo(() => (code) => LANGUAGES.find(l => l.code === code)?.name || code, []);
 
   return (
     <aside className={`side-panel ${isOpen ? 'open' : ''}`} id="history-panel">
@@ -11,16 +11,16 @@ const HistoryPanel = ({ isOpen, onClose, history, onSelect, onClear, onExport })
         <div className="flex flex-col gap-1">
           <h3>History</h3>
           <div className="flex gap-2">
-            <button 
-              className="icon-btn sm" 
+            <button
+              className="icon-btn sm"
               title="Export as JSON"
               onClick={() => onExport('json')}
               disabled={history.length === 0}
             >
               <FileJson size={16} />
             </button>
-            <button 
-              className="icon-btn sm" 
+            <button
+              className="icon-btn sm"
               title="Export as CSV"
               onClick={() => onExport('csv')}
               disabled={history.length === 0}
@@ -33,7 +33,7 @@ const HistoryPanel = ({ isOpen, onClose, history, onSelect, onClear, onExport })
           <X size={20} />
         </button>
       </div>
-      
+
       <div className="panel-content" id="history-list">
         {history.length === 0 ? (
           <div style={{ textAlign: 'center', color: 'var(--text-tertiary)', marginTop: '2rem' }}>
@@ -41,9 +41,9 @@ const HistoryPanel = ({ isOpen, onClose, history, onSelect, onClear, onExport })
           </div>
         ) : (
           history.map((item, index) => (
-            <div 
-              key={index} 
-              className="history-item" 
+            <div
+              key={index}
+              className="history-item"
               onClick={() => onSelect(item)}
             >
               <div className="history-meta">
@@ -60,8 +60,8 @@ const HistoryPanel = ({ isOpen, onClose, history, onSelect, onClear, onExport })
       </div>
 
       <div style={{ padding: '1rem', borderTop: '1px solid var(--border-color)' }}>
-        <button 
-          className="lang-select-btn justify-center" 
+        <button
+          className="lang-select-btn justify-center"
           onClick={onClear}
           style={{ color: 'var(--error)', borderColor: 'rgba(239,68,68,0.2)' }}
         >
@@ -70,6 +70,8 @@ const HistoryPanel = ({ isOpen, onClose, history, onSelect, onClear, onExport })
       </div>
     </aside>
   );
-};
+});
+
+HistoryPanel.displayName = 'HistoryPanel';
 
 export default HistoryPanel;

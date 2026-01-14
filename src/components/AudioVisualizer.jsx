@@ -1,6 +1,6 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, memo } from 'react';
 
-const AudioVisualizer = ({ isRecording, stream }) => {
+const AudioVisualizer = memo(({ isRecording, stream }) => {
   const canvasRef = useRef(null);
   const requestRef = useRef(null);
   const audioContextRef = useRef(null);
@@ -24,7 +24,7 @@ const AudioVisualizer = ({ isRecording, stream }) => {
     if (!audioContextRef.current) {
       audioContextRef.current = new (window.AudioContext || window.webkitAudioContext)();
     }
-    
+
     if (audioContextRef.current.state === 'suspended') {
       audioContextRef.current.resume();
     }
@@ -40,7 +40,7 @@ const AudioVisualizer = ({ isRecording, stream }) => {
 
     const canvas = canvasRef.current;
     const canvasCtx = canvas.getContext('2d');
-    
+
     // Set canvas size
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
@@ -50,16 +50,16 @@ const AudioVisualizer = ({ isRecording, stream }) => {
 
     const draw = () => {
       if (!isRecording) return;
-      
+
       requestRef.current = requestAnimationFrame(draw);
-      
+
       const bufferLength = analyser.frequencyBinCount;
       const dataArray = new Uint8Array(bufferLength);
       analyser.getByteFrequencyData(dataArray);
 
       const width = rect.width;
       const height = rect.height;
-      
+
       canvasCtx.clearRect(0, 0, width, height);
 
       const barWidth = (width / bufferLength) * 2.5;
@@ -68,12 +68,12 @@ const AudioVisualizer = ({ isRecording, stream }) => {
 
       for (let i = 0; i < bufferLength; i++) {
         barHeight = dataArray[i] / 2;
-        
+
         // Dynamic color based on theme (simplified here, but could accept props)
         // Using the primary/accent color logic from CSS
         const alpha = barHeight / 100;
         canvasCtx.fillStyle = `rgba(139, 92, 246, ${alpha})`; // Purple accent
-        
+
         canvasCtx.fillRect(x, height - barHeight, barWidth, barHeight);
         x += barWidth + 1;
       }
@@ -86,14 +86,14 @@ const AudioVisualizer = ({ isRecording, stream }) => {
     if (requestRef.current) {
       cancelAnimationFrame(requestRef.current);
     }
-    // We don't close the context here to allow reuse, 
+    // We don't close the context here to allow reuse,
     // but we could disconnect the source if needed.
     // Ideally, the stream is stopped by the parent.
   };
 
   return (
-    <canvas 
-      ref={canvasRef} 
+    <canvas
+      ref={canvasRef}
       className={`audio-visualizer ${isRecording ? 'active' : ''}`}
       style={{
         position: 'absolute',
@@ -107,6 +107,8 @@ const AudioVisualizer = ({ isRecording, stream }) => {
       }}
     />
   );
-};
+});
+
+AudioVisualizer.displayName = 'AudioVisualizer';
 
 export default AudioVisualizer;

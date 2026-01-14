@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Languages, Moon, Sun, History, Settings } from 'lucide-react';
 
-const Header = ({ toggleTheme, toggleHistory, toggleSettings, theme }) => {
+const Header = memo(({ toggleTheme, toggleHistory, toggleSettings, theme }) => {
   return (
     <header className="header">
       <div className="container flex justify-between w-full h-full items-center">
@@ -49,6 +49,8 @@ const Header = ({ toggleTheme, toggleHistory, toggleSettings, theme }) => {
       </div>
     </header>
   );
-};
+});
+
+Header.displayName = 'Header';
 
 export default Header;

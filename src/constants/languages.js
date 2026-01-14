@@ -11,7 +11,7 @@ export const LANGUAGES = [
   { code: "zh", name: "Chinese (Simplified)", flag: "cn" },
   { code: "ja", name: "Japanese", flag: "jp" },
   { code: "ko", name: "Korean", flag: "kr" },
-  { code: "ar", name: "Arabic", flag: "sa" },
+  { code: "ar", name: "Arabic", flag: "arab" },
   { code: "hi", name: "Hindi", flag: "in" },
   { code: "bn", name: "Bengali", flag: "bd" },
   { code: "ur", name: "Urdu", flag: "pk" },
